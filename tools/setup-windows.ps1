@@ -127,8 +127,13 @@ $settings = @(
 $connected = $false
 foreach ($setting in $settings) {
     foreach ($file in @(Get-ChildItem $setting.Path -ErrorAction SilentlyContinue)) {
-        $count = ([regex]::Matches((Get-Content $file.FullName -Raw), 'mcp\.bat')).Count
-        if ($count -eq 1) { $connected = $true; Add-Result 'VERIFIED' "$($setting.App) settings" 'Studio is set up once. Whether it answers: UNVERIFIED until Claude lists the open Studios' }
+        $text = Get-Content $file.FullName -Raw
+        $count = ([regex]::Matches($text, 'mcp\.bat')).Count
+        if ($count -ge 1 -and $env:LOCALAPPDATA -match ' ' -and $text -match '%LOCALAPPDATA%[^"]*mcp\.bat') {
+            $connected = $true
+            Add-Result 'YOUR ACTION' "$($setting.App) settings" 'Your Windows user name has a space, so Studio cannot start from %LOCALAPPDATA%. Use the full path (docs/STUDIO_SETUP.md, "If something fails")'
+        }
+        elseif ($count -eq 1) { $connected = $true; Add-Result 'VERIFIED' "$($setting.App) settings" 'Studio is set up once. Whether it answers: UNVERIFIED until Claude lists the open Studios' }
         elseif ($count -gt 1) { $connected = $true; Add-Result 'YOUR ACTION' "$($setting.App) settings" "Studio is set up $count times. One is enough" }
     }
 }

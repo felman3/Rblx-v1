@@ -21,7 +21,7 @@ lune run tools/check template
 lune run tools/check-skills
 ```
 
-CI does not run these. You must.
+GitHub Actions also runs them on Windows and Linux after a push (`.github/workflows/checks.yml`). Run them yourself first.
 
 ## Rules
 

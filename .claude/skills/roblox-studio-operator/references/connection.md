@@ -12,10 +12,10 @@ Source: Roblox's documentation, `studio/mcp`, read in December 2026.
 
 If quick connect is not offered, add the server by hand. Back the file up first.
 
-Claude Code, on Windows:
+Claude Code, on Windows, in PowerShell. `--scope user` makes it available in every folder:
 
-```bash
-claude mcp add --scope user Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
+```powershell
+claude mcp add --scope user Roblox_Studio -- cmd.exe /c "$env:LOCALAPPDATA\Roblox\mcp.bat"
 ```
 
 Claude Desktop, in `claude_desktop_config.json` on Windows:
@@ -30,6 +30,9 @@ Claude Desktop, in `claude_desktop_config.json` on Windows:
   }
 }
 ```
+
+`%LOCALAPPDATA%` fails if the Windows user name contains a space. Then write the full path, for example
+`C:\\Users\\Two Words\\AppData\\Local\\Roblox\\mcp.bat`.
 
 On macOS the command is `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP`, with no arguments.
 

@@ -35,6 +35,28 @@ jobs:
           if (git status --porcelain) { git status; throw "the setup changed files in the repository" }
           Add-Content $env:GITHUB_PATH "$env:USERPROFILE\.rokit\bin" -Encoding UTF8
 
+      # Stand-ins for Studio's file and Claude's settings, on this throwaway machine only.
+      - name: The report recognises how Studio is connected
+        shell: powershell
+        run: |
+          $local = "$env:RUNNER_TEMP\Two Words"
+          New-Item -ItemType Directory -Force "$local\Roblox" | Out-Null
+          Set-Content "$local\Roblox\mcp.bat" '@rem'
+          $settings = "$env:USERPROFILE\.claude.json"
+          function Read-Report($Folder, $Text) {
+            Set-Content $settings $Text
+            $env:LOCALAPPDATA = $Folder
+            (powershell -ExecutionPolicy Bypass -File tools\setup-windows.ps1 -CheckOnly) -match 'Studio connection file|Claude Code settings'
+          }
+          $normal = $env:LOCALAPPDATA
+          $once = Read-Report $normal '{"args":["/c","%LOCALAPPDATA%\\Roblox\\mcp.bat"]}'
+          $twice = Read-Report $normal '{"a":"C:\\x\\mcp.bat","b":"C:\\x\\mcp.bat"}'
+          $space = Read-Report $local '{"args":["/c","%LOCALAPPDATA%\\Roblox\\mcp.bat"]}'
+          $once; $twice; $space
+          if (-not ($once -match 'set up once')) { throw 'one connection was not recognised' }
+          if (-not ($twice -match 'set up 2 times')) { throw 'a duplicate was not recognised' }
+          if (-not ($space -match 'has a space') -or -not ($space -match 'mcp.bat is there')) { throw 'the space was not recognised' }
+
       - name: Create a new game
         run: lune run tools/new-game "Windows Test" "$env:RUNNER_TEMP\windows test game"
 

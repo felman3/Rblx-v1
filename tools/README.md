@@ -13,6 +13,7 @@ They need the programs in `rokit.toml`; Blender and audio tools need only Python
 | `lune run tools/new-game "Name" folder` | Starts a game from the template. Only in the environment repository. |
 | `lune run tools/selftest` | Tests the tools themselves. Only in the environment repository. |
 | `lune run tools/check-skills` | Checks the skills: headers, links, engine names, code examples. Only in the environment repository. |
+| `powershell -ExecutionPolicy Bypass -File tools\setup-windows.ps1 [-CheckOnly]` | Sets up and checks a Windows PC, and writes `build/windows-report.txt`. Only in the environment repository. |
 | `python tools/audio/sfx.py list` | Original sound effects from code. |
 | `blender --background --python tools/blender/example_brazier.py -- build/assets` | Original mesh, checked, exported and rendered. |
 

@@ -1,29 +1,131 @@
 # Setting up your PC
 
-These steps connect Claude to Roblox Studio. They need your computer and your Roblox account, so they could not be
-done from the cloud session that built this environment. About 15 minutes, once. Written for Windows; differences on a
+These steps connect Claude to Roblox Studio. They need your computer, so a cloud session cannot do them. Written for Windows; differences on a
 Mac are at the end.
 
-## 1. Connect Studio (the important one)
+**Use Claude on the PC itself**: the Claude desktop app (**Code**, with a folder on this computer) or Claude Code in a terminal. Studio only
+talks to programs on the same computer. A Claude session in the browser or the cloud cannot reach it.
 
-1. Open Roblox Studio and let it update.
-2. Open any place. A new Baseplate is best for the first test.
-3. Click **Assistant**, then the **...** menu, then **Manage MCP Servers**.
-4. Turn on **Enable Studio as MCP server**.
-5. Under quick connect, choose **Claude Desktop**, **Claude Code**, or both.
-6. Close Claude completely and open it again.
+## 1. Connect Studio (you, about 5 minutes)
 
-It works when Studio's MCP panel shows a green light. If you connected Studio before, it may already be on: check for the
-green light and skip the rest.
+1. Open Roblox Studio, let it update, and open a **new Baseplate**.
+2. Click **Assistant**, then the **...** menu, then **Manage MCP Servers**.
+3. Turn on **Enable Studio as MCP server**.
+4. Under quick connect, choose the Claude you use: **Claude Code**, **Claude Desktop**, or both.
+5. Close Claude completely and open it again.
 
-No quick connect button? For Claude Code, run this in a terminal:
+It works when Studio's MCP panel shows a green light. If the light is already green, change nothing.
 
-```bash
-claude mcp add --scope user Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
+## 2. Let Claude do the rest
+
+Keep **only** the empty Baseplate open in Studio. Make a folder for Roblox work, open Claude on it, and paste:
+
+```text
+Set up and verify my Roblox environment on this PC.
+
+1. If this folder is not the Rblx-v1 repository and does not contain it, clone https://github.com/felman3/Rblx-v1 here.
+   If it is already here, pull. Do not overwrite local changes.
+2. In Rblx-v1, run: powershell -ExecutionPolicy Bypass -File tools\setup-windows.ps1
+   Show me the result, and fix what failed.
+3. Follow "The Studio test" in docs/STUDIO_SETUP.md, with the roblox-studio-operator skill.
+
+Work only in the empty Baseplate and in the starter game built from this repository. Do not open my other games, and do not
+publish, upload or use live data. Tell me before test windows open, and wait for me when I have to click something.
 ```
 
-For Claude Desktop, open **Settings > Developer > Edit Config**. Save a copy of that file first. Then add this next to any
-servers that are already there:
+The setup script installs Rokit, the pinned tools and Rojo's Studio plugin, runs every check, and writes `build/windows-report.txt`. It does not
+change Claude's settings.
+
+## The Studio test
+
+For Claude. Record what really happened for each line in `docs/TESTING_REPORT.md`: VERIFIED, FAILED, or UNVERIFIED with the reason. Fix this
+repository's own scripts when they fail, and run the line again.
+
+| # | Do | Expect |
+| --- | --- | --- |
+| 1 | `list_roblox_studios`, `get_studio_state` | One Studio, editing, and it is the empty Baseplate. Anything else: stop and ask |
+| 2 | `search_game_tree`, `inspect_instance` on the Baseplate part | Workspace with Baseplate, SpawnLocation, Camera, Terrain |
+| 3 | `tools/studio/verify-environment.luau` with `execute_luau`, `Edit` | All seven values are `true`: create, change, script, edit, run, clean up |
+| 4 | `multi_edit`: make a script `ServerScriptService.TemporaryTest` that prints a word. Read it, change the word, read it again | The new text |
+| 5 | `start_stop_play`, `get_studio_state`, `get_console_output`, one `screen_capture`, stop | The changed word in the console; a picture of a character on the plate; editing again after |
+| 6 | Delete `TemporaryTest`, then search for it | Gone |
+| 7 | `rojo build template/starter-place.project.json -o build/starter-place.rbxl`. **Ask the user to open it**, then list the Studios again | The starter place is found by name |
+| 8 | `tools/studio/census.luau` in `Edit` | Valid JSON, streaming on |
+| 9 | Play it as a player: `character_navigation` to the beacon, then the real key and a real click on the button | Energy and embers rise, a notice appears, no errors or warnings on client and server |
+| 10 | Move far away and try again | Refused with "Move closer to the beacon" |
+| 11 | `tools/studio/ui-audit.luau` in `Client`, at desktop size and with a phone in the device simulator | No problems, or real ones to fix |
+| 12 | `tools/studio/performance-snapshot.luau` in `Client`, next to the beacon | Valid JSON and nothing over budget. Check that `cpuRenderMs` is in milliseconds: compare it with `frameMs` |
+| 13 | **Warn the user that windows will open.** `tools/studio/multiplayer-test.luau` in `Edit` | Every value is `true`, and no `timedOut` |
+| 14 | `rojo serve` in `template`. **Ask the user to press Connect** in the Rojo plugin, then change a comment in a file and undo it | The change appears in Studio, and the file is clean in Git afterwards |
+
+Then update `template/docs/features.toml` (only with evidence), `docs/TESTING_REPORT.md`, `docs/INSTALLED_TOOLS.md`,
+`docs/ENVIRONMENT_REPORT.md` and `docs/PROJECT_STATUS.md`, run the checks, and commit. Ask before pushing if Git wants a sign-in.
+
+## Permissions
+
+Click **MCP** at the bottom right of Studio, then **MCP Permissions**. Keep your live game on **Safe**.
+
+## By hand instead
+
+1. Install [Git](https://git-scm.com/downloads) if you do not have it.
+2. In PowerShell:
+
+```powershell
+git clone https://github.com/felman3/Rblx-v1.git
+```
+
+```powershell
+cd Rblx-v1
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\setup-windows.ps1
+```
+
+You should see `0 failed`. Lines that say `YOUR ACTION` tell you what is left.
+
+## Optional
+
+- **Blender.** Only needed if you want to see or edit models yourself. Install [Blender](https://www.blender.org/download/) 5.1 or later, and add
+  the Blender connector from Claude's connector directory. Roblox also has its own
+  [Blender plugin](https://github.com/Roblox/roblox-blender-plugin) that sends objects straight to Studio.
+- **Older skills.** If your account already has general Roblox skills, the new ones cover the same ground in more depth, and having both can make
+  Claude pick the older one. In Claude's settings, consider turning off `roblox-game-engineer`, `roblox-studio-builder`, `roblox-qa-engineer` and
+  `autonomous-game-developer`. Keep any skill that was written for one particular game.
+
+## On a Mac
+
+- The Studio command is `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP`, without arguments.
+- Download the Rokit file for macOS from its [releases page](https://github.com/rojo-rbx/rokit/releases/latest), run `./rokit self-install`
+  in the unpacked folder, then `rokit install` in `Rblx-v1`.
+
+## If something fails
+
+| What you see | Do this |
+| --- | --- |
+| No quick connect button | In PowerShell, run the command below this table |
+| No green light | Restart Studio and Claude. Check that only one Roblox server is in Claude's settings |
+| No green light, and your Windows user name contains a space | Studio's usual start command breaks at the space. In Claude's settings, replace `%LOCALAPPDATA%` with the full path, such as `C:\\Users\\Two Words\\AppData\\Local`. Save a copy of the file first |
+| Studio tools work in one folder but not in another | The connection was added for one folder. Add it with the command below |
+| "No Studio found" | Open a place, not only Studio's start page |
+| `rokit` is not recognised | Open a new terminal |
+| Rojo's Connect does nothing | `rojo serve` must be running in the game's folder. Its version and the plugin's must match |
+| The lint or types check cannot download | A firewall blocks `raw.githubusercontent.com` |
+
+To see what is connected already:
+
+```powershell
+claude mcp list
+```
+
+To connect Studio to Claude Code in every folder, if it is not in that list:
+
+```powershell
+claude mcp add --scope user Roblox_Studio -- cmd.exe /c "$env:LOCALAPPDATA\Roblox\mcp.bat"
+```
+
+For Claude Desktop, open **Settings > Developer > Edit Config**. Save a copy of that file first. Then add this next to any servers that are
+already there:
 
 ```json
 {
@@ -35,88 +137,3 @@ servers that are already there:
   }
 }
 ```
-
-**Permissions:** click **MCP** at the bottom right of Studio, then **MCP Permissions**. Keep your live game on **Safe**.
-
-## 2. Install the tools
-
-1. Install [Git](https://git-scm.com/downloads) if you do not have it.
-2. Install Rokit, which installs the other tools: from its
-   [releases page](https://github.com/rojo-rbx/rokit/releases/latest), download the file ending in `windows-x86_64.zip`, open it,
-   and double-click `rokit.exe`. Then close and reopen your terminal.
-3. Get this repository:
-
-```bash
-git clone https://github.com/felman3/Rblx-v1.git
-```
-
-```bash
-cd Rblx-v1
-```
-
-4. Install the pinned tools. Rokit asks whether you trust each one: they are Rojo, Lune, Selene, StyLua, Luau LSP and Wally.
-
-```bash
-rokit install
-```
-
-5. Add Rojo's plugin to Studio, then restart Studio:
-
-```bash
-rojo plugin install
-```
-
-6. Check that it all works. You should see `8 of 8 checks passed`.
-
-```bash
-lune run tools/check template
-```
-
-## 3. Run the Studio test
-
-Open Claude Code in the `Rblx-v1` folder with **one empty Baseplate** open in Studio, and paste:
-
-```text
-Finish the Studio verification of this environment. Read docs/TESTING_REPORT.md, section "Not yet tested".
-
-Use the roblox-studio-operator skill. Work only in the empty Baseplate that is open, and confirm its name first.
-Do not publish or upload anything, and do not open my other games.
-
-1. List the open Studios and read the state and game tree.
-2. Run tools/studio/verify-environment.luau in Edit. It creates, changes and removes its own test objects.
-3. Create a temporary script with multi_edit, read it back, change it, then delete it.
-4. Start a play test, read the console, take one screenshot, stop.
-5. Build the starter game with: rojo build template/starter-place.project.json -o build/starter-place.rbxl
-   Ask me to open it. Then light the beacon as a player, through real input, and check the console.
-6. Tell me before the test windows open, then run tools/studio/multiplayer-test.luau.
-7. Run tools/studio/performance-snapshot.luau and ui-audit.luau during a play test.
-
-Write what really happened in docs/TESTING_REPORT.md, including failures. Fix the environment's own scripts if they
-fail, then commit.
-```
-
-## 4. Optional
-
-- **Blender.** Only needed if you want to see or edit models yourself. Install [Blender](https://www.blender.org/download/) 5.1 or later, and add
-  the Blender connector from Claude's connector directory. Roblox also has its own
-  [Blender plugin](https://github.com/Roblox/roblox-blender-plugin) that sends objects straight to Studio.
-- **Older skills.** If your account already has general Roblox skills, the new ones cover the same ground in more depth, and having both can make
-  Claude pick the older one. In Claude's settings, consider turning off `roblox-game-engineer`, `roblox-studio-builder`, `roblox-qa-engineer` and
-  `autonomous-game-developer`. Keep any skill that was written for one particular game.
-- **Let cloud sessions reach Studio.** In the Claude desktop app: **Settings > Claude Code > Remote Control**, and choose the folder of your game.
-  Without this, run Studio work from Claude on the PC itself.
-
-## On a Mac
-
-- The Studio command is `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP`, without arguments.
-- In step 2, download the Rokit file for macOS, and run `./rokit self-install` in the unpacked folder.
-
-## If something fails
-
-| What you see | Do this |
-| --- | --- |
-| No green light | Restart Studio and Claude. Check that only one Roblox server is in Claude's settings |
-| "No Studio found" | Open a place, not only Studio's start page |
-| `rokit` is not recognised | Open a new terminal |
-| Rojo's Connect does nothing | `rojo serve` must be running in the game's folder. Its version and the plugin's must match |
-| The lint or types check cannot download | A firewall blocks `raw.githubusercontent.com` |
