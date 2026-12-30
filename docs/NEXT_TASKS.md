@@ -1,6 +1,6 @@
 # Next tasks
 
-1. **Prove the Studio connection.** Follow [STUDIO_SETUP.md](STUDIO_SETUP.md). Finished when checks 1 to 7 in the testing report have real results.
+1. **Prove the Studio connection.** Follow [STUDIO_SETUP.md](STUDIO_SETUP.md). Finished when the Studio table in the testing report has real results.
 2. **Fix whatever that finds** in `tools/studio/` and in the starter game. Finished when the three starter features are `verified`, with evidence.
 3. **Import the example brazier** into Studio, and compare its size and look with a character. Finished with a screenshot, and settings corrected in the asset skill.
 4. **Listen to the generated sounds**, and adjust the ones that sound cheap.

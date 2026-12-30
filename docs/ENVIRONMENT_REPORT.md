@@ -1,6 +1,10 @@
 # Environment report
 
-30 December 2026. Labels: **verified** means that it was run and gave the right result here. **UNVERIFIED** means that it could not be run here.
+30 December 2026. Labels: **VERIFIED** means that it was run and gave the right result. **UNVERIFIED** means that it could not be run here.
+**REQUIRES OWNER ACTION** means that only a person at the PC can start it.
+
+**The environment is not complete.** The tools, skills and starter game are VERIFIED in the cloud and on a fresh Windows machine. The Studio
+connection, the Studio tests and the owner's own PC are not.
 
 ## 1. Initial audit
 
@@ -69,14 +73,16 @@ art, and are quarantined and read if used at all.
 
 ## 3. Installed and verified
 
-In the cloud container and this repository: Rojo, Lune, Selene, StyLua, Luau LSP, Wally, Blender's Python module, ProfileStore, the starter game, the tools, and the 15 skills.
+In the cloud container: Rojo, Lune, Selene, StyLua, Luau LSP, Wally, Blender's Python module, ProfileStore, the starter game, the tools, and the 15 skills.
+On a fresh Windows machine: the same, except Blender, set up by `tools/setup-windows.ps1`. GitHub Actions repeats both after every push.
+
 Versions are in [INSTALLED_TOOLS.md](INSTALLED_TOOLS.md), and proof in [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## 4. Prepared but UNVERIFIED
 
 - The six Studio scripts in `tools/studio/`.
 - Rojo live sync.
-- Everything on Windows.
+- Blender on Windows, and Rojo's plugin in Studio.
 - The cloud environment `rblx-v1` preparing a new session by itself.
 
 ## 5. Needs the owner
@@ -84,22 +90,23 @@ Versions are in [INSTALLED_TOOLS.md](INSTALLED_TOOLS.md), and proof in [TESTING_
 Exact steps are in [STUDIO_SETUP.md](STUDIO_SETUP.md):
 
 1. Turn on Studio's MCP server, and connect Claude.
-2. Install Rokit, then the pinned tools and Rojo's plugin.
-3. Paste the prepared prompt, which runs the seven missing Studio checks.
+2. In Claude on the PC, paste the prepared prompt. It installs the tools, checks them, and runs the 14 Studio tests.
+3. Click when asked: open the starter place, press Connect in Rojo, leave the test windows alone.
 4. Optional: Blender connector; turning off older skills that overlap.
 
 ## 6. Skills
 
-Fifteen, in `.claude/skills/`. See [SKILLS_INDEX.md](SKILLS_INDEX.md).
+Fifteen, in `.claude/skills/`. See [SKILLS_INDEX.md](SKILLS_INDEX.md). VERIFIED: they pass the checker, and load from the owner's Claude account.
 
 ## 7. Studio connection test
 
-**Not done.** Studio runs only on Windows and Mac, and no computer was connected. No claim is made that it works from this environment. The test is prepared as part 3 of the
-setup guide.
+**Not done.** Studio runs only on Windows and Mac, and no computer was connected. No claim is made that it works from this environment. The test is prepared in the setup
+guide, "The Studio test". VERIFIED around it: the setting is saved correctly from three Windows terminals, and the start command answers, with a
+stand-in for Studio's file. It fails for a Windows user name with a space unless the full path is used.
 
 ## 8. Toolchain
 
-All checks pass: 75 of 75 for the tools, 8 of 8 for the starter game including 45 tests, and no problems in the skills.
+VERIFIED on Linux and Windows. All checks pass: 81 of 81 for the tools, 8 of 8 for the starter game including 45 tests, and no problems in the skills.
 
 ## 9. Security
 
@@ -108,6 +115,7 @@ All checks pass: 75 of 75 for the tools, 8 of 8 for the starter game including 4
 - Existing games were read but not changed.
 - Downloads are pinned to a version and a checksum. No install script from the internet was run.
 - One third-party module is included: ProfileStore, unmodified, with its licence and checksum.
+- The automatic runs on GitHub can only read this repository, and hold no keys. They were added on 30 December 2026.
 - Studio's cloud features always ask for permission in projects made from the template.
 - In Studio, the starter game saves to memory and not to live data.
 - **This repository is public.** Keep games in their own repositories.

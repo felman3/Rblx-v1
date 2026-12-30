@@ -9,11 +9,11 @@ connection for Claude.
 | Skills | `.claude/skills/`, listed in [docs/SKILLS_INDEX.md](docs/SKILLS_INDEX.md) |
 | Starter game | `template/` |
 | Tools | `tools/`, described in [tools/README.md](tools/README.md) |
-| What was installed, tested, and what was not | [docs/ENVIRONMENT_REPORT.md](docs/ENVIRONMENT_REPORT.md) |
+| What was installed, tested, and what was not | [docs/ENVIRONMENT_REPORT.md](docs/ENVIRONMENT_REPORT.md), [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md) |
 
 ## Set up your PC
 
-Follow [docs/STUDIO_SETUP.md](docs/STUDIO_SETUP.md). It takes about 15 minutes, once.
+Follow [docs/STUDIO_SETUP.md](docs/STUDIO_SETUP.md). You turn on one setting in Studio and paste one message into Claude on that PC.
 
 ## Start a game
 
