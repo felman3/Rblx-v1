@@ -1,0 +1,12 @@
+{
+  "name": "rblx-v1",
+  "owner": { "name": "felman3" },
+  "description": "Roblox game development environment",
+  "plugins": [
+    {
+      "name": "roblox-dev",
+      "source": "./",
+      "description": "Skills for designing, building, testing and running complete Roblox games."
+    }
+  ]
+}

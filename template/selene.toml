@@ -1,0 +1,9 @@
+std = "roblox"
+exclude = ["src/server/Vendor/*", "Packages/*", "tests/*", "tools/*"]
+
+[lints]
+# Warnings that are almost always real bugs in a Roblox game.
+deprecated = "deny"
+global_usage = "deny"
+unused_variable = "warn"
+shadowing = "allow"

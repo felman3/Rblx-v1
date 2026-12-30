@@ -1,0 +1,41 @@
+# Every feature of the game and how far it really is. tools/check reads this file.
+#
+# status: planned | building | built | verified | dropped
+#   built     the code exists and its automated tests pass
+#   verified  someone played it in Studio and every kind of evidence is filled in
+#
+# Evidence says what was run and what happened. If a kind does not apply, say why.
+# Only "verified" counts as finished.
+
+[[feature]]
+id = "beacon"
+goal = "Players feed a shared beacon; sparks timed together earn a chorus bonus."
+status = "built"
+[feature.evidence]
+tests = "tests/beacon-logic and tests/server: rules, cooldown, distance, payout, exploit attempts"
+studio = "UNVERIFIED"
+multiplayer = "UNVERIFIED"
+mobile = "UNVERIFIED"
+regression = "UNVERIFIED"
+
+[[feature]]
+id = "saving"
+goal = "Progress survives leaving, server shutdowns, crashes and data store outages."
+status = "built"
+[feature.evidence]
+tests = "tests/player-data: ten cases against the real ProfileStore and a stand-in data store"
+studio = "UNVERIFIED"
+multiplayer = "UNVERIFIED"
+mobile = "UNVERIFIED"
+regression = "UNVERIFIED"
+
+[[feature]]
+id = "purchases"
+goal = "Developer products are granted exactly once, even across servers and outages."
+status = "built"
+[feature.evidence]
+tests = "tests/receipts: repeat receipts, second server, outage, failing product"
+studio = "UNVERIFIED"
+multiplayer = "UNVERIFIED"
+mobile = "UNVERIFIED"
+regression = "UNVERIFIED"

@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "rblx-v1": {
+      "source": { "source": "github", "repo": "felman3/Rblx-v1" }
+    }
+  },
+  "enabledPlugins": {
+    "roblox-dev@rblx-v1": true
+  },
+  "permissions": {
+    "ask": ["mcp__Roblox_Studio__open_cloud_invoke"]
+  }
+}

@@ -1,0 +1,19 @@
+# Generated
+/build/
+/.tools/
+/sourcemap.json
+/roblox.yml
+/Packages/
+/ServerPackages/
+__pycache__/
+
+# Studio lock and autosave files
+*.rbxl.lock
+*.rbxlx.lock
+
+# Secrets never belong in this repository
+.env
+.env.*
+*.secret
+*cookie*.txt
+.claude/settings.local.json

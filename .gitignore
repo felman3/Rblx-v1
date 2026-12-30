@@ -1,0 +1,15 @@
+# Generated
+build/
+.tools/
+sourcemap.json
+roblox.yml
+__pycache__/
+*.rbxl.lock
+*.rbxlx.lock
+
+# Secrets never belong in this repository
+.env
+.env.*
+*.secret
+*cookie*.txt
+.claude/settings.local.json

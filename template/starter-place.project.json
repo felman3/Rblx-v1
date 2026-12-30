@@ -1,0 +1,85 @@
+{
+  "name": "StarterGame",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    },
+    "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [0.27, 0.29, 0.36],
+        "OutdoorAmbient": [0.36, 0.38, 0.46],
+        "Brightness": 2,
+        "ClockTime": 17.6,
+        "EnvironmentDiffuseScale": 1,
+        "EnvironmentSpecularScale": 1,
+        "GlobalShadows": true,
+        "LightingStyle": "Realistic",
+        "PrioritizeLightingQuality": false
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": { "Density": 0.32, "Offset": 0.1, "Haze": 1.4, "Color": [0.78, 0.76, 0.86], "Decay": [0.42, 0.36, 0.5] }
+      }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": true, "SignalBehavior": "Deferred" },
+      "Ground": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [256, 4, 256],
+          "CFrame": [0, -2, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+          "Material": "Slate",
+          "Color": [0.32, 0.34, 0.38],
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth"
+        }
+      },
+      "Spawn": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Size": [12, 1, 12],
+          "CFrame": [0, 0.5, 44, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+          "Material": "Cobblestone",
+          "Color": [0.45, 0.44, 0.42],
+          "Neutral": true,
+          "TopSurface": "Smooth"
+        }
+      },
+      "Beacon": {
+        "$className": "Model",
+        "Plinth": {
+          "$className": "Part",
+          "$properties": {
+            "Anchored": true,
+            "Shape": "Cylinder",
+            "Size": [2, 14, 14],
+            "CFrame": [0, 1, 0, 0, -1, 0, 1, 0, 0, 0, 0, 1],
+            "Material": "Cobblestone",
+            "Color": [0.4, 0.39, 0.42]
+          }
+        },
+        "Core": {
+          "$className": "Part",
+          "$properties": {
+            "Anchored": true,
+            "Shape": "Ball",
+            "Size": [5, 5, 5],
+            "CFrame": [0, 8, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+            "Material": "Neon",
+            "Color": [0.35, 0.3, 0.28]
+          },
+          "Glow": {
+            "$className": "PointLight",
+            "$properties": { "Range": 24, "Brightness": 0.4, "Color": [1, 0.72, 0.4], "Shadows": false }
+          }
+        }
+      }
+    }
+  }
+}

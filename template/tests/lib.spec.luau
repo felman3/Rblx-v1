@@ -1,0 +1,96 @@
+local Cleaner = require("../src/shared/Lib/Cleaner")
+local RateLimiter = require("../src/shared/Lib/RateLimiter")
+local Validate = require("../src/shared/Lib/Validate")
+local roblox = require("@lune/roblox")
+
+local NAN = 0 / 0
+
+return function(test, expect)
+	test("Validate.number rejects NaN, infinity and other types", function()
+		local check = Validate.number(0, 10)
+		expect.equal(check(5), nil)
+		expect.equal(check(0), nil)
+		expect.equal(check(10), nil)
+		for _, bad in { NAN, math.huge, -math.huge, -1, 11, "5", {}, true } do
+			expect.ok(check(bad) ~= nil, `accepted {bad}`)
+		end
+		expect.ok(check(nil) ~= nil, "accepted nil")
+	end)
+
+	test("Validate.integer rejects fractions", function()
+		local check = Validate.integer(1, 100)
+		expect.equal(check(3), nil)
+		expect.ok(check(3.5) ~= nil)
+		expect.ok(check(NAN) ~= nil)
+	end)
+
+	test("Validate.text limits size and rejects broken UTF-8", function()
+		local check = Validate.text(5)
+		expect.equal(check("hello"), nil)
+		expect.ok(check("hello!") ~= nil)
+		expect.ok(check("\255\254") ~= nil)
+	end)
+
+	test("Validate.oneOf only accepts listed strings", function()
+		local check = Validate.oneOf({ "sword", "shield" })
+		expect.equal(check("sword"), nil)
+		expect.ok(check("admin") ~= nil)
+		expect.ok(check({}) ~= nil)
+	end)
+
+	test("Validate.vector3 rejects NaN and far away points", function()
+		local check = Validate.vector3(100)
+		expect.equal(check(roblox.Vector3.new(1, 2, 3)), nil)
+		expect.ok(check(roblox.Vector3.new(NAN, 0, 0)) ~= nil)
+		expect.ok(check(roblox.Vector3.new(1000, 0, 0)) ~= nil)
+		expect.ok(check({ X = 1 }) ~= nil)
+	end)
+
+	test("Validate.array rejects gaps, extra keys and excess items", function()
+		local check = Validate.array(Validate.integer(1, 9), 3)
+		expect.equal(check({}), nil)
+		expect.equal(check({ 1, 2, 3 }), nil)
+		expect.ok(check({ 1, 2, 3, 4 }) ~= nil)
+		expect.ok(check({ 1, "x" }) ~= nil)
+		expect.ok(check({ [1] = 1, [3] = 3 }) ~= nil)
+		expect.ok(check({ a = 1 }) ~= nil)
+	end)
+
+	test("Validate.shape requires exactly the listed fields", function()
+		local check =
+			Validate.shape({ id = Validate.text(8), count = Validate.optional(Validate.integer(1, 5)) })
+		expect.equal(check({ id = "a" }), nil)
+		expect.equal(check({ id = "a", count = 2 }), nil)
+		expect.ok(check({ id = "a", count = 9 }) ~= nil)
+		expect.ok(check({ id = "a", isAdmin = true }) ~= nil)
+		expect.ok(check({}) ~= nil)
+	end)
+
+	test("RateLimiter allows a burst, then the steady rate", function()
+		local limiter = RateLimiter.new({ capacity = 3, refillPerSecond = 2 })
+		for _ = 1, 3 do
+			expect.equal(limiter:take(1, 0), true)
+		end
+		expect.equal(limiter:take(1, 0), false)
+		expect.equal(limiter:take(2, 0), true, "players have separate buckets")
+		expect.equal(limiter:take(1, 0.5), true)
+		expect.equal(limiter:take(1, 0.5), false)
+		limiter:forget(1)
+		limiter:forget(2)
+		expect.equal(limiter:size(), 0)
+	end)
+
+	test("Cleaner runs newest first, once", function()
+		local order = {}
+		local cleaner = Cleaner.new()
+		cleaner:add(function()
+			table.insert(order, "first")
+		end)
+		cleaner:add(function()
+			table.insert(order, "second")
+		end)
+		cleaner:clean()
+		cleaner:clean()
+		expect.equal(order, { "second", "first" })
+	end)
+end
