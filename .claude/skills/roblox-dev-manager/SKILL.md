@@ -112,8 +112,9 @@ is unfinished or unverified, then what you need from them.
 
 ## Starting a game
 
-The environment repository holds the starter template and tools, three folders above this skill's
-base directory. From there: `lune run tools/new-game "Name" path/to/folder`. Then:
+The starter template and tools come with these skills. Go up from this skill's base directory to the
+first folder that contains both `template` and `tools`. From there, run
+`lune run tools/new-game "Name" path/to/folder`. Then:
 
 1. Fill in `docs/GAME_DESIGN.md` with the user. Do not skip the originality check: a reskinned
    simulator is not worth building.

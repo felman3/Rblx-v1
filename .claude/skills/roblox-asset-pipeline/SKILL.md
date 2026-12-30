@@ -28,7 +28,7 @@ game, and look at it there before making ten.
 
 ## Making a mesh with a script
 
-Read `tools/blender/example_brazier.py`; it is a complete example. From the environment repository:
+Read `tools/blender/example_brazier.py`; it is a complete example. From the project's folder:
 
 ```bash
 python tools/blender/example_brazier.py output_folder
