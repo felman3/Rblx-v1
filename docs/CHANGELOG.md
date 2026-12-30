@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.1 - 30 December 2026
+
+First run on the owner's PC with Studio. All 14 Studio tests pass.
+
+- Fixed in the starter game: Studio replaced its lighting when it opened the file, and it used Roblox's old chat. Games made with 1.1.0 or earlier have
+  both problems: copy the `Lighting` and `TextChatService` parts of `template/starter-place.project.json`, or set `LightingStyle` and `ChatVersion` in
+  Studio.
+- Fixed in the Studio scripts: the performance snapshot gave seconds as milliseconds and had too tight a frame limit; the multiplayer test gave up before
+  the players had loaded, and two of its checks could pass without them.
+- The security scan accepts the lighting setting that Studio uses now, and still reports the old ones.
+- Thirteen new checks for the tools, 94 in all.
+- The setup guide says what the tests really show.
+
 ## 1.1.0 - 30 December 2026
 
 - `tools/setup-windows.ps1`: sets up and checks a Windows PC with one command, and writes a report.

@@ -11,7 +11,7 @@
 ]]
 
 local PLAYERS = 2
-local TIMEOUT = 60 -- seconds the server waits before it gives up
+local TIMEOUT = 200 -- seconds the server waits before it gives up
 
 local SERVER = [==[
 local Players = game:GetService("Players")
@@ -20,10 +20,11 @@ local args = StudioTestService:GetTestArgs()
 if type(args) ~= "table" or args.id ~= "claude-multiplayer" then return end
 
 local results = {}
-local function eventually(name, condition)
-	local deadline = os.clock() + 15
+local function eventually(name, seconds, condition)
+	local deadline = os.clock() + seconds
 	while not condition() and os.clock() < deadline do task.wait(0.1) end
 	results[name] = condition() == true
+	return results[name]
 end
 
 task.delay(args.timeout, function()
@@ -31,24 +32,39 @@ task.delay(args.timeout, function()
 	StudioTestService:EndTest(results)
 end)
 
-eventually("everyone joined", function() return #Players:GetPlayers() == args.players end)
-eventually("everyone loaded", function()
+-- Every window is a whole Studio: on a busy PC the last one joins after 20 seconds
+-- or more. Without everyone here the other checks mean nothing, so stop.
+local ready = eventually("everyone joined", 90, function()
+	return #Players:GetPlayers() == args.players
+end) and eventually("everyone loaded", 30, function()
 	for _, player in Players:GetPlayers() do
 		if player:GetAttribute("Embers") == nil or player.Character == nil then return false end
 	end
-	return true
+	return #Players:GetPlayers() == args.players
+end)
+if not ready then
+	StudioTestService:EndTest(results)
+	return
+end
+
+-- One player alone adds 10 at a time. A bigger step can only come from a chorus.
+local beacon = workspace:WaitForChild("Beacon")
+local energy, biggestStep = beacon:GetAttribute("Energy"), 0
+beacon:GetAttributeChangedSignal("Energy"):Connect(function()
+	local now = beacon:GetAttribute("Energy")
+	biggestStep = math.max(biggestStep, now - energy)
+	energy = now
 end)
 
-local beacon = workspace:WaitForChild("Beacon")
 for _, player in Players:GetPlayers() do
 	player.Character:PivotTo(beacon:GetPivot() * CFrame.new(10, 3, 0))
 end
 workspace:SetAttribute("__TestFeed", true) -- tells the clients to begin
 
-eventually("sparks from several players raise the energy", function()
-	return beacon:GetAttribute("Energy") >= 10 * args.players
+eventually("sparks from several players form a chorus", 20, function()
+	return biggestStep > 10
 end)
-eventually("the beacon lights and pays everyone", function()
+eventually("the beacon lights and pays everyone", 40, function()
 	for _, player in Players:GetPlayers() do
 		if player:GetAttribute("Embers") <= 0 then return false end
 	end

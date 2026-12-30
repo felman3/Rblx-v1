@@ -2,7 +2,7 @@
 
 Last updated: 30 December 2026.
 
-**The tools, skills and starter game work in the cloud and on a fresh Windows machine. Studio, and the owner's own PC, are unproven.**
+**The tools, the Studio connection and the starter game work on the owner's PC. A real phone, real saving and real purchases are unproven.**
 
 ## Completed
 
@@ -15,26 +15,28 @@ Last updated: 30 December 2026.
 - One-command setup and report for a Windows PC, `tools/setup-windows.ps1`
 - Every check on Windows and Linux after each push
 - A cloud environment, `rblx-v1`, that installs the tools for new sessions
+- The owner's PC: set up, connected to Studio, and all 14 Studio tests run
 
 ## Tested
 
-See [TESTING_REPORT.md](TESTING_REPORT.md). In short: tools 81 of 81, starter game 8 of 8 with 45 tests, skills without problems, on
-Linux and Windows. The whole workflow was run once in a temporary game, up to the point where Studio is needed.
+See [TESTING_REPORT.md](TESTING_REPORT.md). In short: tools 94 of 94, starter game 8 of 8 with 45 tests, skills without problems, and 14
+of 14 Studio tests, two of them after a fix. The whole workflow was run once in a temporary game, up to the point where Studio is needed.
 
 ## Failed
 
-Nothing is failing now. Problems that were found and fixed are listed in the testing report.
+Nothing is failing now. The Studio tests led to seven fixes: in the starter game's project file, two Studio scripts and the security scan. All are
+listed in the testing report.
 
 ## Unfinished
 
-- Every check that needs Studio, the owner's PC, a phone or a Roblox account.
-- The starter game's three features are `built`, not `verified`.
+- Every check that needs a real phone, a published test game or a Roblox purchase.
+- The starter game's three features are `built`, not `verified`: the beacon lacks a real phone, saving a real data store, purchases a test in Studio.
 
 ## Files changed in the last session
 
-`tools/setup-windows.ps1` and `.github/workflows/checks.yml` (new); `tools/check-skills.luau`, `tools/check.luau`, `tools/lib/robloxStd.luau`,
-`tools/studio/ui-audit.luau`, `tools/selftest.luau`, `tools/new-game.luau`; one paragraph in eleven skills; the setup guide and the reports.
+`template/starter-place.project.json`, `template/docs/features.toml`; `tools/studio/performance-snapshot.luau`,
+`tools/studio/multiplayer-test.luau`, `tools/lib/audit.luau`, `tools/selftest.luau`; one table in the `roblox-studio-operator` skill; the setup guide and the reports.
 
 ## Next
 
-Parts 1 and 2 of [STUDIO_SETUP.md](STUDIO_SETUP.md), on the PC with Studio.
+Task 1 in [NEXT_TASKS.md](NEXT_TASKS.md): finish the evidence for the starter game, beginning with a real phone.

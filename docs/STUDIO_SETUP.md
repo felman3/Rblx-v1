@@ -43,19 +43,19 @@ repository's own scripts when they fail, and run the line again.
 
 | # | Do | Expect |
 | --- | --- | --- |
-| 1 | `list_roblox_studios`, `get_studio_state` | One Studio, editing, and it is the empty Baseplate. Anything else: stop and ask |
+| 1 | `list_roblox_studios`, `get_studio_state` | One Studio, editing, and it is the empty Baseplate. On the start page: open the Baseplate template with `list_place` and `open_place`. Anything else: stop and ask |
 | 2 | `search_game_tree`, `inspect_instance` on the Baseplate part | Workspace with Baseplate, SpawnLocation, Camera, Terrain |
-| 3 | `tools/studio/verify-environment.luau` with `execute_luau`, `Edit` | All seven values are `true`: create, change, script, edit, run, clean up |
+| 3 | `tools/studio/verify-environment.luau` with `execute_luau`, `Edit` | All six values are `true`: create, change, script, edit, run, clean up |
 | 4 | `multi_edit`: make a script `ServerScriptService.TemporaryTest` that prints a word. Read it, change the word, read it again | The new text |
-| 5 | `start_stop_play`, `get_studio_state`, `get_console_output`, one `screen_capture`, stop | The changed word in the console; a picture of a character on the plate; editing again after |
+| 5 | `start_stop_play`, `get_studio_state`, `get_console_output`, wait for the character, one `screen_capture`, stop | The changed word in the console; a picture of a character on the plate; editing again after |
 | 6 | Delete `TemporaryTest`, then search for it | Gone |
 | 7 | `rojo build template/starter-place.project.json -o build/starter-place.rbxl`. **Ask the user to open it**, then list the Studios again | The starter place is found by name |
-| 8 | `tools/studio/census.luau` in `Edit` | Valid JSON, streaming on |
-| 9 | Play it as a player: `character_navigation` to the beacon, then the real key and a real click on the button | Energy and embers rise, a notice appears, no errors or warnings on client and server |
+| 8 | `tools/studio/census.luau` in `Edit` | Valid JSON, streaming on, lighting style `Realistic` |
+| 9 | Play it as a player: `character_navigation` to the beacon, then the real key and a real click on the button, about 18 sparks in all | Energy rises with each spark. When the beacon lights, embers rise and a notice appears. No errors or warnings on client and server |
 | 10 | Move far away and try again | Refused with "Move closer to the beacon" |
 | 11 | `tools/studio/ui-audit.luau` in `Client`, at desktop size and with a phone in the device simulator | No problems, or real ones to fix |
-| 12 | `tools/studio/performance-snapshot.luau` in `Client`, next to the beacon | Valid JSON and nothing over budget. Check that `cpuRenderMs` is in milliseconds: compare it with `frameMs` |
-| 13 | **Warn the user that windows will open.** `tools/studio/multiplayer-test.luau` in `Edit` | Every value is `true`, and no `timedOut` |
+| 12 | `tools/studio/performance-snapshot.luau` in `Client`, next to the beacon | Valid JSON and nothing over budget |
+| 13 | **Warn the user that windows will open**, and ask them to close other Roblox windows: each player is a whole Studio. `tools/studio/multiplayer-test.luau` in `Edit` | Every value is `true`, and no `timedOut` |
 | 14 | `rojo serve` in `template`. **Ask the user to press Connect** in the Rojo plugin, then change a comment in a file and undo it | The change appears in Studio, and the file is clean in Git afterwards |
 
 Then update `template/docs/features.toml` (only with evidence), `docs/TESTING_REPORT.md`, `docs/INSTALLED_TOOLS.md`,

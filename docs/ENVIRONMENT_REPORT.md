@@ -1,14 +1,14 @@
 # Environment report
 
-30 December 2026. Labels: **VERIFIED** means that it was run and gave the right result. **UNVERIFIED** means that it could not be run here.
-**REQUIRES OWNER ACTION** means that only a person at the PC can start it.
+30 December 2026. Labels: **VERIFIED** means that it was run and gave the right result. **UNVERIFIED** means that it was not run.
 
-**The environment is not complete.** The tools, skills and starter game are VERIFIED in the cloud and on a fresh Windows machine. The Studio
-connection, the Studio tests and the owner's own PC are not.
+**The environment works.** The tools, skills and starter game are VERIFIED in the cloud, on a fresh Windows machine and on the owner's PC. So are the
+Studio connection and the 14 Studio tests. A real phone, real saving and real purchases are not.
 
 ## 1. Initial audit
 
-The work ran in a cloud container. The owner's PC could not be inspected: no computer was connected to the session. So nothing here describes what is installed on it.
+The first audit ran in a cloud container, before the owner's PC could be reached. On the PC, Git, Studio, its connection to Claude and Blender were
+already there, and no Roblox tools.
 
 | Area | Found |
 | --- | --- |
@@ -75,24 +75,22 @@ art, and are quarantined and read if used at all.
 
 In the cloud container: Rojo, Lune, Selene, StyLua, Luau LSP, Wally, Blender's Python module, ProfileStore, the starter game, the tools, and the 15 skills.
 On a fresh Windows machine: the same, except Blender, set up by `tools/setup-windows.ps1`. GitHub Actions repeats both after every push.
+On the owner's PC: the same command, plus Rojo's Studio plugin, live sync and five of the six Studio scripts.
 
 Versions are in [INSTALLED_TOOLS.md](INSTALLED_TOOLS.md), and proof in [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## 4. Prepared but UNVERIFIED
 
-- The six Studio scripts in `tools/studio/`.
-- Rojo live sync.
-- Blender on Windows, and Rojo's plugin in Studio.
+- `tools/studio/inspect-scripts.luau` inside Studio. It was run on files.
+- The Blender tools on Windows.
 - The cloud environment `rblx-v1` preparing a new session by itself.
 
 ## 5. Needs the owner
 
-Exact steps are in [STUDIO_SETUP.md](STUDIO_SETUP.md):
+The setup itself is done. What is left:
 
-1. Turn on Studio's MCP server, and connect Claude.
-2. In Claude on the PC, paste the prepared prompt. It installs the tools, checks them, and runs the 14 Studio tests.
-3. Click when asked: open the starter place, press Connect in Rojo, leave the test windows alone.
-4. Optional: Blender connector; turning off older skills that overlap.
+1. A private test experience, for saving, purchases and a real phone. See [NEXT_TASKS.md](NEXT_TASKS.md).
+2. Optional: Blender connector; turning off older skills that overlap.
 
 ## 6. Skills
 
@@ -100,18 +98,17 @@ Fifteen, in `.claude/skills/`. See [SKILLS_INDEX.md](SKILLS_INDEX.md). VERIFIED:
 
 ## 7. Studio connection test
 
-**Not done.** Studio runs only on Windows and Mac, and no computer was connected. No claim is made that it works from this environment. The test is prepared in the setup
-guide, "The Studio test". VERIFIED around it: the setting is saved correctly from three Windows terminals, and the start command answers, with a
-stand-in for Studio's file. It fails for a Windows user name with a space unless the full path is used.
+**Done on the owner's PC: 14 of 14 VERIFIED**, two of them after a fix. Results are in the [testing report](TESTING_REPORT.md). A cloud session still
+cannot reach Studio. The start command fails for a Windows user name with a space unless the full path is used.
 
 ## 8. Toolchain
 
-VERIFIED on Linux and Windows. All checks pass: 81 of 81 for the tools, 8 of 8 for the starter game including 45 tests, and no problems in the skills.
+VERIFIED on Linux and Windows. All checks pass: 94 of 94 for the tools, 8 of 8 for the starter game including 45 tests, and no problems in the skills.
 
 ## 9. Security
 
 - No keys, cookies or passwords were used, asked for or stored. The gate refuses code that contains any.
-- Nothing was published, uploaded to Roblox, bought or deleted.
+- Nothing was published, uploaded to Roblox, bought or deleted, also during the Studio tests.
 - Existing games were read but not changed.
 - Downloads are pinned to a version and a checksum. No install script from the internet was run.
 - One third-party module is included: ProfileStore, unmodified, with its licence and checksum.
@@ -122,7 +119,7 @@ VERIFIED on Linux and Windows. All checks pass: 81 of 81 for the tools, 8 of 8 f
 
 ## 10. Recommendations
 
-1. Do the Studio test first. Until then, half of the workflow is unproven.
+1. Run the Studio test again after a large Studio update.
 2. Use a separate experience for development. Studio play tests can write to the live data of the game that is open.
 3. Start with one small game, and play the grey-box version before making art.
 4. Try every release on a real phone.

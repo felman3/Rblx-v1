@@ -86,7 +86,9 @@ keyboard focus.
 | --- | --- |
 | Screenshots time out | Several at once. Take one at a time |
 | Clicks land in the wrong place with a simulated device | The mapping is off. Test taps at the normal window size, layout in the simulator |
-| `TextChatService.ChatVersion` will not change | Scripts cannot set it. Ask the user |
+| `TextChatService.ChatVersion` will not change | Scripts cannot set it. Set it in the Rojo project file, or ask the user |
+| A place built by Rojo opens with `Soft` lighting or the old chat | Studio converts what the file leaves out. Copy the `Lighting` and `TextChatService` parts of the template's `starter-place.project.json` |
+| Closing a place asks to save, though you changed nothing | Studio converted something on opening. For a local build file, `save_place`, then close |
 | Upload is refused | The folder is not approved in Studio's MCP permissions. Ask the user to approve it |
 | `save_place` worked but players see nothing | Saving is not publishing |
 | Data store calls fail in Studio | "Enable Studio Access to API Services" is off. Good: leave it off in the live game |

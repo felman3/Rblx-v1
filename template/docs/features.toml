@@ -13,10 +13,10 @@ goal = "Players feed a shared beacon; sparks timed together earn a chorus bonus.
 status = "built"
 [feature.evidence]
 tests = "tests/beacon-logic and tests/server: rules, cooldown, distance, payout, exploit attempts"
-studio = "UNVERIFIED"
-multiplayer = "UNVERIFIED"
-mobile = "UNVERIFIED"
-regression = "UNVERIFIED"
+studio = "30 December 2026: lit with real key presses and a real click, 60 embers paid, refused from 72 studs, no errors"
+multiplayer = "30 December 2026: two players formed a chorus, lit the beacon and were both paid"
+mobile = "UNVERIFIED on a real phone. Simulated Samsung Galaxy A06: audit without problems, a tap sends a spark"
+regression = "30 December 2026, after the lighting and chat fixes: checks, phone audit and multiplayer test repeated, all passed"
 
 [[feature]]
 id = "saving"
@@ -24,7 +24,7 @@ goal = "Progress survives leaving, server shutdowns, crashes and data store outa
 status = "built"
 [feature.evidence]
 tests = "tests/player-data: ten cases against the real ProfileStore and a stand-in data store"
-studio = "UNVERIFIED"
+studio = "UNVERIFIED with a real data store. In Studio the in-memory store loads and holds embers for one session"
 multiplayer = "UNVERIFIED"
 mobile = "UNVERIFIED"
 regression = "UNVERIFIED"

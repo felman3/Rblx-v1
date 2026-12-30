@@ -251,15 +251,18 @@ function Audit.run(root)
 		end
 	end
 
+	-- "Unified" is what Studio itself saves now. Without it, Studio converts the lighting when it opens the file.
 	for _, path in Shell.walk(root, { ".project.json" }) do
-		if fs.readFile(path):find('"Technology"%s*:') then
-			table.insert(findings, {
-				id = "lighting-technology",
-				level = "warn",
-				path = path,
-				line = 1,
-				why = "Lighting.Technology is deprecated. Use LightingStyle and PrioritizeLightingQuality.",
-			})
+		for value in fs.readFile(path):gmatch('"Technology"%s*:%s*([^,}%s]+)') do
+			if value ~= '"Unified"' then
+				table.insert(findings, {
+					id = "lighting-technology",
+					level = "warn",
+					path = path,
+					line = 1,
+					why = 'Lighting.Technology is deprecated. Use "Unified", and choose the look with LightingStyle.',
+				})
+			end
 		end
 	end
 

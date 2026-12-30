@@ -290,6 +290,195 @@ check("small and cut-off text is found", auditScreen({
 	{ class = "TextLabel", name = "B", x = 0, y = 0, width = 90, height = 20, text = "b", fits = false },
 }) == "A small-text, B text-cut-off")
 
+-- The performance snapshot: Studio reports render times in seconds ------------
+
+local function snapshot(frameSeconds, renderSeconds)
+	local now = 0
+	local services = {
+		RunService = {
+			RenderStepped = {
+				Wait = function()
+					now += frameSeconds
+					return frameSeconds
+				end,
+			},
+		},
+		Stats = setmetatable({
+			RenderCPUFrameTime = renderSeconds,
+			RenderGPUFrameTime = renderSeconds / 10,
+			GetTotalMemoryUsageMb = function()
+				return 100
+			end,
+		}, {
+			__index = function()
+				return 1
+			end,
+		}),
+		HttpService = {
+			JSONEncode = function(_, value)
+				return value
+			end,
+		},
+	}
+	return luau.load(fs.readFile("tools/studio/performance-snapshot.luau"), {
+		debugName = "performance-snapshot",
+		environment = {
+			game = {
+				GetService = function(_, name)
+					return services[name]
+				end,
+			},
+			os = {
+				clock = function()
+					return now
+				end,
+			},
+		},
+	})()
+end
+local measured = snapshot(0.016, 0.0064)
+check("render times are in milliseconds, like the frame time", measured.cpuRenderMs == 6.4)
+check("GPU time is in milliseconds too", measured.gpuRenderMs == 0.64)
+check("a smooth 60 frames a second is within budget", #snapshot(0.01677, 0.0064).overBudget == 0)
+check("a slow frame is over budget", #snapshot(0.05, 0.01).overBudget == 1)
+
+-- The multiplayer test: it must not pass when players are late, missing or alone ---
+
+local multiplayerServer = fs.readFile("tools/studio/multiplayer-test.luau")
+	:match("local SERVER = %[==%[(.-)%]==%]")
+
+-- Two players join at the given times. Each round of sparks adds `step` energy.
+local function multiplayer(joinTimes, step)
+	local now, nextRound, results, onEnergy = 0, 0, nil, nil
+	local beacon = { Energy = 0, Level = 1 }
+	local everyone = {}
+	for _, joinsAt in joinTimes do
+		local player = { joinsAt = joinsAt, Embers = 0, Character = { PivotTo = function() end } }
+		function player:GetAttribute(name)
+			return self[name]
+		end
+		table.insert(everyone, player)
+	end
+	function beacon:GetAttribute(name)
+		return self[name]
+	end
+	function beacon:GetPivot()
+		return roblox.CFrame.new()
+	end
+	function beacon:GetAttributeChangedSignal()
+		return {
+			Connect = function(_, listener)
+				onEnergy = listener
+			end,
+		}
+	end
+	local world = { feeding = false }
+	function world:WaitForChild()
+		return beacon
+	end
+	function world:SetAttribute()
+		self.feeding = true
+	end
+	local services = {
+		Players = {
+			GetPlayers = function()
+				local here = {}
+				for _, player in everyone do
+					if now >= player.joinsAt then
+						table.insert(here, player)
+					end
+				end
+				return here
+			end,
+		},
+		StudioTestService = {
+			GetTestArgs = function()
+				return { id = "claude-multiplayer", players = 2, timeout = 200 }
+			end,
+			EndTest = function(_, value)
+				results = value
+			end,
+		},
+	}
+	luau.load(multiplayerServer, {
+		debugName = "multiplayer-server",
+		environment = {
+			game = {
+				GetService = function(_, name)
+					return services[name]
+				end,
+			},
+			workspace = world,
+			CFrame = roblox.CFrame,
+			os = {
+				clock = function()
+					return now
+				end,
+			},
+			task = {
+				delay = function() end,
+				wait = function(seconds)
+					now += seconds
+					if world.feeding and now >= nextRound then
+						nextRound = now + 2.1
+						beacon.Energy += step
+						if onEnergy then
+							onEnergy()
+						end
+						if beacon.Energy >= 100 then
+							beacon.Energy, beacon.Level = 0, beacon.Level + 1
+							for _, player in everyone do
+								player.Embers += 30
+							end
+						end
+					end
+				end,
+			},
+		},
+	})()
+	return results
+end
+local function countTrue(results)
+	local count = 0
+	for _, value in results do
+		count += if value == true then 1 else 0
+	end
+	return count
+end
+check("the multiplayer test passes with two quick players", countTrue(multiplayer({ 1, 2 }, 25)) == 4)
+check("it waits for players on a slow PC", countTrue(multiplayer({ 20, 45 }, 25)) == 4)
+check("nothing passes when nobody joins", countTrue(multiplayer({ 999, 999 }, 25)) == 0)
+check("nothing passes when one player is missing", countTrue(multiplayer({ 1, 999 }, 10)) == 0)
+check(
+	"one player's sparks do not count as several",
+	multiplayer({ 1, 2 }, 10)["sparks from several players form a chorus"] == false
+)
+
+-- The starter place: Studio converts what an opened file leaves out -------------
+
+local place = serde.decode("json", fs.readFile("template/starter-place.project.json")).tree
+check(
+	"the starter place is marked as converted lighting, or Studio changes the style",
+	place.Lighting["$properties"].Technology == "Unified"
+		and place.Lighting["$attributes"] ~= nil
+		and place.Lighting["$attributes"].RBX_LightingTechnologyUnifiedMigration == true
+)
+check(
+	"the starter place asks for the current chat, or Studio uses the old one",
+	place.TextChatService ~= nil and place.TextChatService["$properties"].ChatVersion == "TextChatService"
+)
+
+local function lightingFindings(technology)
+	fs.writeDir(`{WORK}/lit`)
+	fs.writeFile(
+		`{WORK}/lit/default.project.json`,
+		`\{ "tree": \{ "Lighting": \{ "$properties": \{ "Technology": "{technology}" } } } }`
+	)
+	return #Audit.run(`{WORK}/lit`)
+end
+check("an old lighting technology in a project file is caught", lightingFindings("ShadowMap") == 1)
+check("the current lighting technology is accepted", lightingFindings("Unified") == 0)
+
 fs.removeDir(WORK)
 print(`{passed} passed, {failed} failed`)
 process.exit(if failed > 0 then 1 else 0)
