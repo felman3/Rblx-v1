@@ -14,7 +14,7 @@ The work ran in a cloud container. The owner's PC could not be inspected: no com
 | Broken | Several account plugins cannot connect from the cloud, because their addresses are blocked. None matter for Roblox |
 | Skills | Older general Roblox skills: short instructions, no references, no tests |
 | Repository | Empty |
-| Compatibility | Rokit and Wally cannot reach their servers from the cloud. The linter cannot download its Roblox definitions through the proxy |
+| Compatibility | Rokit cannot reach GitHub's API from the cloud, so `tools/setup-cloud.sh` replaces it there. Wally's server was blocked until the owner allowed it. The linter cannot download its Roblox definitions through the proxy |
 
 ## 2. Everything researched
 
@@ -42,7 +42,7 @@ The work ran in a cloud container. The owner's PC could not be inspected: no com
 | Option | Decision |
 | --- | --- |
 | Rojo, Lune, Selene, StyLua, Luau LSP | **Use** |
-| Wally | Installed, not needed yet |
+| Wally | Installed and working, not needed yet |
 | [Rokit](https://github.com/rojo-rbx/rokit) | **Use** on the PC. Replaces Foreman and Aftman |
 | [TestEZ](https://github.com/Roblox/testez) | No. Not maintained since January 2023 |
 | [Jest-Roblox](https://github.com/Roblox/jest-roblox) | Later, if tests need it |
@@ -69,7 +69,7 @@ art, and are quarantined and read if used at all.
 
 ## 3. Installed and verified
 
-In the cloud container and this repository: Rojo, Lune, Selene, StyLua, Luau LSP, Blender's Python module, ProfileStore, the starter game, the tools, and the 15 skills.
+In the cloud container and this repository: Rojo, Lune, Selene, StyLua, Luau LSP, Wally, Blender's Python module, ProfileStore, the starter game, the tools, and the 15 skills.
 Versions are in [INSTALLED_TOOLS.md](INSTALLED_TOOLS.md), and proof in [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## 4. Prepared but UNVERIFIED
@@ -77,7 +77,7 @@ Versions are in [INSTALLED_TOOLS.md](INSTALLED_TOOLS.md), and proof in [TESTING_
 - The six Studio scripts in `tools/studio/`.
 - Rojo live sync.
 - Everything on Windows.
-- Installing packages with Wally.
+- The cloud environment `rblx-v1` preparing a new session by itself.
 
 ## 5. Needs the owner
 

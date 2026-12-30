@@ -33,6 +33,8 @@
 | New game | `lune run tools/new-game "Tide Keepers" folder` | The new game passes 8 of 8 |
 | Blender tools | `tools/blender/selftest.py` | Passed; the example model was exported, read back and looked at |
 | Sound tools | `tools/audio/sfx.py all` | 11 sounds, right format and level. Nobody has listened to them yet |
+| Fresh copy from GitHub | cloned, set up from nothing, all three checks, new game, plugin installed from GitHub | All passed |
+| Wally | installed `sleitnick/signal` in a scratch folder | Passed, after `api.wally.run` was allowed |
 | Offline documentation | sync, search, class, page | Passed |
 | Cloud setup | `tools/setup-cloud.sh`, twice, and with a wrong checksum | Installs, repeats safely, and stops on a wrong checksum |
 
@@ -58,5 +60,5 @@ Everything here needs Studio, a real device or the owner's account. The steps ar
 - Importing the example model into Studio.
 - Real data stores, real purchases, teleports, and speed on a phone.
 - The tools on Windows. They were written for it, but only run on Linux.
-- Installing a package with Wally.
+- Whether the cloud environment `rblx-v1` prepares a new session by itself. Its commands were run by hand and worked.
 - Blender's connector for Claude, and Roblox's Blender plugin.

@@ -5,4 +5,5 @@
 3. **Import the example brazier** into Studio, and compare its size and look with a character. Finished with a screenshot, and settings corrected in the asset skill.
 4. **Listen to the generated sounds**, and adjust the ones that sound cheap.
 5. **Start the first game** with `tools/new-game`, beginning with `docs/GAME_DESIGN.md`.
-6. Later: try the skills on real tasks, and rewrite the parts that Claude ignores or misunderstands.
+6. Start one cloud session in the environment `rblx-v1`, and check that `lune run tools/check template` passes without any setup.
+7. Later: try the skills on real tasks, and rewrite the parts that Claude ignores or misunderstands.

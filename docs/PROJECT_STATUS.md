@@ -12,6 +12,7 @@ Last updated: 30 December 2026.
 - Quality gate, security scan, place inspector, offline documentation, economy simulator, model and sound tools
 - 15 skills, with a checker
 - Documentation, and a setup guide for the PC
+- A cloud environment, `rblx-v1`, that installs the tools for new sessions
 
 ## Tested
 

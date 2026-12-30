@@ -1,7 +1,7 @@
 # Installed tools
 
 Versions are pinned in `rokit.toml`. "Cloud" is the container this was built in; it is thrown away after the session, so on a new one run
-`tools/setup-cloud.sh`. Nothing was installed on the owner's PC.
+`tools/setup-cloud.sh`. A cloud environment named `rblx-v1` runs it by itself, once a session is started there. Nothing was installed on the owner's PC.
 
 | Tool | Version | Why | Cloud | Owner's PC |
 | --- | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ Versions are pinned in `rokit.toml`. "Cloud" is the container this was built in;
 | [Selene](https://github.com/Kampfkarren/selene) | 0.33.0 | Finds mistakes | Verified, also with planted mistakes | UNVERIFIED |
 | [StyLua](https://github.com/JohnnyMorganz/StyLua) | 2.7.0 | Formatting | Verified | UNVERIFIED |
 | [Luau LSP](https://github.com/JohnnyMorganz/luau-lsp) | 1.71.0 | Strict type checking against Roblox's API | Verified, also with planted mistakes | UNVERIFIED |
-| [Wally](https://github.com/UpliftGames/wally) | 0.3.2 | Packages, if a game ever needs one | Starts; installing a package is UNVERIFIED (`api.wally.run` is blocked) | UNVERIFIED |
+| [Wally](https://github.com/UpliftGames/wally) | 0.3.2 | Packages, if a game ever needs one | Verified: installed a real package. Cloud sessions need `api.wally.run` allowed | UNVERIFIED |
 | [Rokit](https://github.com/rojo-rbx/rokit) | latest | Installs all of the above | Not used: it needs GitHub's API, which is blocked | UNVERIFIED |
 | Blender (`bpy`) | 5.3.1 | Makes, checks, exports and renders models | Verified | Optional |
 
