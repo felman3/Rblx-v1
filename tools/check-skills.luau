@@ -15,6 +15,7 @@
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
+local RobloxStd = require("./lib/robloxStd")
 local Shell = require("./lib/shell")
 
 local SKILLS = ".claude/skills"
@@ -37,10 +38,9 @@ local function problem(where, text)
 	table.insert(problems, `{where}: {text}`)
 end
 
-if not (fs.isFile(TYPES) and fs.isFile(API)) then
-	print(
-		"The Roblox type definitions are missing. Run `lune run tools/check template` once, then try again."
-	)
+local missing = RobloxStd.types("template") or RobloxStd.apiDump("template")
+if missing then
+	print(missing)
 	process.exit(1)
 end
 

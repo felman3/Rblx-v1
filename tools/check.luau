@@ -22,10 +22,6 @@ local Features = require("./lib/features")
 local RobloxStd = require("./lib/robloxStd")
 local Shell = require("./lib/shell")
 
--- Roblox API types that match the pinned luau-lsp version.
-local TYPES_URL = "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.71.0/scripts/globalTypes.d.luau"
-local TYPES_SHA256 = "e722cb7e0c4f50402f29c1d60d45fa9be107a5166627b0d3fa503c307df4069f"
-
 local root, fix = ".", false
 for _, argument in process.args do
 	if argument == "--fix" then
@@ -87,17 +83,9 @@ function checks.lint()
 end
 
 function checks.types()
-	local path = `{root}/.tools/globalTypes.d.luau`
-	local function isGood()
-		return fs.isFile(path) and serde.hash("sha256", fs.readFile(path)) == TYPES_SHA256
-	end
-	if not isGood() then
-		local download = Shell.download(TYPES_URL, path)
-		if not download.ok then
-			return result(false, `could not download the Roblox types: {download.output}`)
-		elseif not isGood() then
-			return result(false, "the downloaded Roblox types do not match the expected checksum")
-		end
+	local problem = RobloxStd.types(root)
+	if problem then
+		return result(false, problem)
 	end
 
 	local map = Shell.run(

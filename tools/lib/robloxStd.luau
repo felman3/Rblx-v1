@@ -1,10 +1,14 @@
 --!nocheck
 --[[
-	Builds selene's `roblox.yml` when selene cannot download it itself.
+	Fetches the published Roblox API into a folder's `.tools`, for the checks:
 
-	Selene ignores proxy settings, so on locked-down networks (such as Claude's
-	cloud sessions) its own download fails. This reads the same API dump with
-	curl and writes the same kind of file. On a normal PC it is never needed.
+	  types     type definitions for luau-lsp
+	  apiDump   every class, member and enum
+	  generate  selene's `roblox.yml`, for when selene cannot download it itself.
+	            Selene ignores proxy settings, so on locked-down networks (such as
+	            Claude's cloud sessions) its own download fails. Not needed on a PC.
+
+	Each returns nil, or why it failed.
 ]]
 
 local fs = require("@lune/fs")
@@ -15,7 +19,39 @@ local API_DUMP = "https://raw.githubusercontent.com/MaximumADHD/Roblox-Client-Tr
 local BASE =
 	"https://raw.githubusercontent.com/Kampfkarren/selene/0.33.0/selene-lib/default_std/roblox_base.yml"
 
+-- Types that match the pinned luau-lsp version.
+local TYPES_URL = "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.71.0/scripts/globalTypes.d.luau"
+local TYPES_SHA256 = "e722cb7e0c4f50402f29c1d60d45fa9be107a5166627b0d3fa503c307df4069f"
+
 local RobloxStd = {}
+
+function RobloxStd.types(folder)
+	local path = `{folder}/.tools/globalTypes.d.luau`
+	local function isGood()
+		return fs.isFile(path) and serde.hash("sha256", fs.readFile(path)) == TYPES_SHA256
+	end
+	if isGood() then
+		return nil
+	end
+	fs.writeDir(`{folder}/.tools`)
+	local download = Shell.download(TYPES_URL, path)
+	if not download.ok then
+		return `could not download the Roblox types: {download.output}`
+	elseif not isGood() then
+		return "the downloaded Roblox types do not match the expected checksum"
+	end
+	return nil
+end
+
+function RobloxStd.apiDump(folder)
+	local path = `{folder}/.tools/API-Dump.json`
+	if fs.isFile(path) then
+		return nil
+	end
+	fs.writeDir(`{folder}/.tools`)
+	local download = Shell.download(API_DUMP, path)
+	return if download.ok then nil else `could not download the Roblox API: {download.output}`
+end
 
 local function has(tags, wanted)
 	return tags ~= nil and table.find(tags, wanted) ~= nil
@@ -50,7 +86,6 @@ local function fieldFor(member)
 	return field
 end
 
---- Writes `<folder>/roblox.yml`. Returns nil, or why it failed.
 function RobloxStd.generate(folder)
 	fs.writeDir(`{folder}/.tools`)
 	local dumpPath, basePath = `{folder}/.tools/API-Dump.json`, `{folder}/.tools/roblox_base.yml`
