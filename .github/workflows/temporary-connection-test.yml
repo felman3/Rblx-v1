@@ -1,4 +1,4 @@
-# Temporary: does the documented connection command work from Windows terminals? Removed after one run.
+# Temporary: does the documented start command answer, also when the user name has a space? Removed after one run.
 name: Connection command (temporary)
 on: push
 permissions:
@@ -6,38 +6,42 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        terminal: [powershell, pwsh, cmd]
+    timeout-minutes: 5
     steps:
       - shell: pwsh
         run: |
-          npm install -g @anthropic-ai/claude-code@2.1.358 --silent
-          New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Roblox" | Out-Null
-          @'
+          foreach ($user in 'Plain', 'Two Words') {
+            $local = "$env:RUNNER_TEMP\$user\AppData\Local"
+            New-Item -ItemType Directory -Force "$local\Roblox" | Out-Null
+            @'
           require("readline").createInterface({ input: process.stdin }).on("line", (line) => {
             const m = JSON.parse(line);
-            if (m.id === undefined) return;
-            const result = m.method === "initialize"
-              ? { protocolVersion: m.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "stand-in", version: "1" } }
-              : { tools: [] };
-            console.log(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
+            console.log(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { serverInfo: { name: "stand-in" } } }));
           });
-          '@ | Set-Content "$env:LOCALAPPDATA\Roblox\standin.js"
-          Set-Content "$env:LOCALAPPDATA\Roblox\mcp.bat" "@node `"%~dp0standin.js`"" -Encoding ascii
-      - if: matrix.terminal == 'powershell'
-        shell: powershell
-        run: claude mcp add --scope user Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
-      - if: matrix.terminal == 'pwsh'
-        shell: pwsh
-        run: claude mcp add --scope user Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
-      - if: matrix.terminal == 'cmd'
-        shell: cmd
-        run: claude mcp add --scope user Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
-      - shell: pwsh
-        run: |
-          (Get-Content "$env:USERPROFILE\.claude.json" -Raw | ConvertFrom-Json -AsHashtable).mcpServers | ConvertTo-Json -Depth 5
-          mkdir another-folder | Out-Null; cd another-folder
-          claude mcp list
+          '@ | Set-Content "$local\Roblox\standin.js"
+            Set-Content "$local\Roblox\mcp.bat" "@node `"%~dp0standin.js`"" -Encoding ascii
+          }
+          @'
+          const { spawn } = require("child_process");
+          const path = require("path");
+          async function attempt(label, user, args) {
+            const env = { ...process.env, LOCALAPPDATA: path.join(process.env.RUNNER_TEMP, user, "AppData", "Local") };
+            const child = spawn("cmd.exe", args(env.LOCALAPPDATA), { env });
+            let out = "", err = "";
+            child.stdout.on("data", (d) => (out += d));
+            child.stderr.on("data", (d) => (err += d));
+            child.stdin.on("error", () => {});
+            child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }) + "\n");
+            await new Promise((r) => setTimeout(r, 3000));
+            child.kill();
+            console.log(`RESULT ${label} | ${user} | ${out.includes("stand-in") ? "ANSWERS" : "NO ANSWER: " + err.trim()}`);
+          }
+          (async () => {
+            for (const user of ["Plain", "Two Words"]) {
+              await attempt("variable, as documented", user, () => ["/c", "%LOCALAPPDATA%\\Roblox\\mcp.bat"]);
+              await attempt("full path", user, (local) => ["/c", local + "\\Roblox\\mcp.bat"]);
+            }
+            process.exit(0);
+          })();
+          '@ | Set-Content "$env:RUNNER_TEMP\try.js"
+          node "$env:RUNNER_TEMP\try.js"
