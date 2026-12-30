@@ -15,7 +15,7 @@ If quick connect is not offered, add the server by hand. Back the file up first.
 Claude Code, on Windows:
 
 ```bash
-claude mcp add Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
+claude mcp add --scope user Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
 ```
 
 Claude Desktop, in `claude_desktop_config.json` on Windows:

@@ -1,0 +1,43 @@
+# Temporary: does the documented connection command work from Windows terminals? Removed after one run.
+name: Connection command (temporary)
+on: push
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        terminal: [powershell, pwsh, cmd]
+    steps:
+      - shell: pwsh
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.358 --silent
+          New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Roblox" | Out-Null
+          @'
+          require("readline").createInterface({ input: process.stdin }).on("line", (line) => {
+            const m = JSON.parse(line);
+            if (m.id === undefined) return;
+            const result = m.method === "initialize"
+              ? { protocolVersion: m.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "stand-in", version: "1" } }
+              : { tools: [] };
+            console.log(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
+          });
+          '@ | Set-Content "$env:LOCALAPPDATA\Roblox\standin.js"
+          Set-Content "$env:LOCALAPPDATA\Roblox\mcp.bat" "@node `"%~dp0standin.js`"" -Encoding ascii
+      - if: matrix.terminal == 'powershell'
+        shell: powershell
+        run: claude mcp add --scope user Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
+      - if: matrix.terminal == 'pwsh'
+        shell: pwsh
+        run: claude mcp add --scope user Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
+      - if: matrix.terminal == 'cmd'
+        shell: cmd
+        run: claude mcp add --scope user Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
+      - shell: pwsh
+        run: |
+          (Get-Content "$env:USERPROFILE\.claude.json" -Raw | ConvertFrom-Json -AsHashtable).mcpServers | ConvertTo-Json -Depth 5
+          mkdir another-folder | Out-Null; cd another-folder
+          claude mcp list

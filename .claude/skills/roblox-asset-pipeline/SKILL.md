@@ -7,6 +7,9 @@ description: Makes original 3D models, textures, materials, icons and images for
 
 Make assets that belong together, are light enough for a phone, and arrive at the right size the first time.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## Choosing a way to make it
 
 | Need | Way |

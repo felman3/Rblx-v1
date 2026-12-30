@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-env:
-  ROKIT_VERSION: 1.2.0
-  ROKIT_SHA256: f9ba1704014ff67d51e8005f605955c7c26d2429a5312a9419dc477fc310e96d
-
 jobs:
   windows:
     runs-on: windows-latest
@@ -26,40 +22,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Rokit from its release file
+      # The same command a person runs, in the PowerShell that every PC has.
+      - name: Set up and check, as in docs/STUDIO_SETUP.md
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File tools\setup-windows.ps1
+
+      - name: Running it again changes nothing
+        shell: powershell
         run: |
-          $zip = "$env:RUNNER_TEMP\rokit.zip"
-          Invoke-WebRequest "https://github.com/rojo-rbx/rokit/releases/download/v$env:ROKIT_VERSION/rokit-$env:ROKIT_VERSION-windows-x86_64.zip" -OutFile $zip
-          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-          if ($hash -ne $env:ROKIT_SHA256) { throw "Rokit checksum is $hash" }
-          Expand-Archive $zip "$env:RUNNER_TEMP\rokit"
-          & "$env:RUNNER_TEMP\rokit\rokit.exe" self-install
-          "$env:USERPROFILE\.rokit\bin" >> $env:GITHUB_PATH
-
-      - name: Install the pinned tools
-        run: |
-          rokit trust rojo-rbx/rojo lune-org/lune Kampfkarren/selene JohnnyMorganz/StyLua JohnnyMorganz/luau-lsp UpliftGames/wally
-          rokit install
-
-      - name: Versions
-        run: |
-          git --version
-          rokit --version
-          rojo --version
-          lune --version
-          selene --version
-          stylua --version
-          luau-lsp --version
-          wally --version
-
-      - name: Starter game
-        run: lune run tools/check template
-
-      - name: Tools
-        run: lune run tools/selftest
-
-      - name: Skills
-        run: lune run tools/check-skills
+          powershell -ExecutionPolicy Bypass -File tools\setup-windows.ps1 -CheckOnly
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if (git status --porcelain) { git status; throw "the setup changed files in the repository" }
+          Add-Content $env:GITHUB_PATH "$env:USERPROFILE\.rokit\bin" -Encoding UTF8
 
       - name: Create a new game
         run: lune run tools/new-game "Windows Test" "$env:RUNNER_TEMP\windows test game"

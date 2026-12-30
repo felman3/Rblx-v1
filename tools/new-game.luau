@@ -56,9 +56,8 @@ end
 
 copy("template", destination)
 copy("tools", `{destination}/tools`)
--- These two only make sense in the environment repository.
 -- These serve the environment, not a game. A packaged copy may lack some of them.
-for _, name in { "new-game.luau", "setup-cloud.sh", "check-skills.luau", "selftest.luau" } do
+for _, name in { "new-game.luau", "setup-cloud.sh", "setup-windows.ps1", "check-skills.luau", "selftest.luau" } do
 	local path = `{destination}/tools/{name}`
 	if fs.isFile(path) then
 		fs.removeFile(path)

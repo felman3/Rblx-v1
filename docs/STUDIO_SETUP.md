@@ -19,7 +19,7 @@ green light and skip the rest.
 No quick connect button? For Claude Code, run this in a terminal:
 
 ```bash
-claude mcp add Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
+claude mcp add --scope user Roblox_Studio -- cmd.exe /c "%LOCALAPPDATA%\Roblox\mcp.bat"
 ```
 
 For Claude Desktop, open **Settings > Developer > Edit Config**. Save a copy of that file first. Then add this next to any

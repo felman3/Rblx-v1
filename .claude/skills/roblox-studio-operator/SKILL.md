@@ -7,6 +7,9 @@ description: Operates a live Roblox Studio through its built-in MCP server - ins
 
 Studio's own MCP server gives direct control of whatever place is open. That includes the power to damage it.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## Connecting
 
 If no Studio tools are available, Studio is not connected to this session. A cloud session cannot reach it.

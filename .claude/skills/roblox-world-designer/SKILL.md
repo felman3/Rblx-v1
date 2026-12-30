@@ -10,6 +10,9 @@ round the corner. Work from large to small, and do not decorate a layout that ha
 
 If the project has its own art direction or a skill for that specific game, follow it for style.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## Method
 
 1. **Purpose.** What do players do here, how many at once, for how long, and with which camera?

@@ -10,7 +10,7 @@
 ]]
 
 local MIN_TOUCH = 44 -- pixels, smaller side
-local MIN_TEXT = 12
+local MIN_TEXT = 14
 local OVERLAP = 0.15 -- share of the smaller button
 
 local UserInputService = game:GetService("UserInputService")
@@ -48,13 +48,14 @@ local function inspect(element)
 		and element.Text ~= ""
 
 	if (isButton or hasText) and not isInScroller(element) then
-		-- AbsolutePosition starts below the top bar, so allow for that inset.
+		-- AbsolutePosition counts from below the top bar, so the screen reaches
+		-- from -inset to its height minus the inset.
 		local top = -game:GetService("GuiService"):GetGuiInset().Y
 		if
 			position.X < -1
 			or position.Y < top - 1
 			or position.X + size.X > screen.X + 1
-			or position.Y + size.Y > screen.Y + 1
+			or position.Y + size.Y > screen.Y + top + 1
 		then
 			report("off-screen", element, `at {position}, size {size}, screen {screen}`)
 		end

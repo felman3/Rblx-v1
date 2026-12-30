@@ -8,6 +8,9 @@ description: Writes, reviews, debugs and refactors Luau for Roblox to a producti
 Write code the next session can change safely: typed, small, tested where it matters, and suspicious of
 clients.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## Before writing
 
 1. Find the code that already does something similar and follow its style. A project's own conventions

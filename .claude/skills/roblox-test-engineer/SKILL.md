@@ -7,6 +7,9 @@ description: Proves whether a Roblox game or feature actually works, through aut
 
 Try to break it. A test that could not have failed proves nothing, and a feature nobody played is a guess.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## Levels, cheapest first
 
 | Level | Proves | Cannot prove |

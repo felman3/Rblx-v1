@@ -10,6 +10,9 @@ no tricks, nothing they would regret.
 
 `roblox-economy-designer` owns prices in game currency. `roblox-luau-engineer` owns the code that grants purchases.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## What to sell
 
 | Kind | Suits |

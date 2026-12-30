@@ -7,6 +7,9 @@ description: Finds and fixes performance problems in Roblox games - low frame ra
 
 Measure, find the largest cost, change one thing, measure again. Guessing wastes time and makes code harder to read.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## Method
 
 1. **Describe the problem**: which device, where, after how long, with how many players? Frame rate, stutter, memory, delay

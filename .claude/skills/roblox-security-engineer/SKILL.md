@@ -11,6 +11,9 @@ attacker down.
 This skill is for defending games the user owns. Test exploits only against their own game, in Studio or a
 private server.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## Reviewing a game
 
 1. Run `lune run tools/audit`. It finds known-dangerous patterns, not wrong logic.

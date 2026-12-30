@@ -8,6 +8,9 @@ description: Designs and builds sound for Roblox games - sound effects, music, a
 Sound tells players what happened before they see it, and does more for the feel of a game than most visual effects. Many
 people play muted, so nothing may depend on it alone.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## Method
 
 1. **List the moments** that need sound: actions, results, warnings, places, rewards. Mark each as common, sometimes or rare.

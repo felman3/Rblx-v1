@@ -11,6 +11,9 @@ then widen it.
 If the project has its own visual style guide or a skill for that specific game, follow it for looks. This skill still
 applies to layout and behaviour.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## Method
 
 1. **List what the player needs to know, by moment.** Constantly: at most three things. On request: everything else.

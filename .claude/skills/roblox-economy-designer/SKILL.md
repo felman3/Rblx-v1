@@ -8,6 +8,9 @@ description: Designs and balances Roblox game economies - currencies, prices, up
 Economy design is deciding how long things take and what they are worth. Decide the time first, then work out the
 numbers.
 
+No `tools` folder in the project? The tools come with these skills: go up from this skill's base directory to the
+first folder that holds both `template` and `tools`, and run them from there by full path, in the project's folder.
+
 ## Method
 
 1. **Set the pace in time**, for a regular player: first purchase within 2 minutes, a new thing every few minutes

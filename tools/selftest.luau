@@ -6,6 +6,7 @@
 ]]
 
 local fs = require("@lune/fs")
+local luau = require("@lune/luau")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
@@ -196,6 +197,98 @@ local clean =
 	modelWith("Spin", "while true do script.Parent.CFrame *= CFrame.Angles(0, 0.1, 0) task.wait() end")
 check("a harmless script is not flagged", #clean.scripts.findings == 0)
 check("tiny shadows are noticed", clean.census.warnings["tiny-shadows"].count == 1)
+
+-- Interface audit, on an invented 800 by 600 screen with a 58 pixel top bar ----
+
+local function auditScreen(elements)
+	local playerGui = {}
+	local vector = roblox.Vector2.new
+	local list = {}
+	for _, element in elements do
+		table.insert(list, {
+			Parent = playerGui,
+			Visible = true,
+			AbsolutePosition = vector(element.x, element.y),
+			AbsoluteSize = vector(element.width, element.height),
+			Text = element.text or "",
+			TextSize = element.textSize or 18,
+			TextFits = element.fits ~= false,
+			TextScaled = false,
+			TextBounds = vector(10, 10),
+			GetFullName = function()
+				return element.name
+			end,
+			FindFirstAncestorWhichIsA = function() end,
+			IsDescendantOf = function()
+				return false
+			end,
+			IsA = function(_, class)
+				return class == "GuiObject"
+					or class == element.class
+					or (class == "GuiButton" and element.class == "TextButton")
+			end,
+		})
+	end
+	function playerGui:GetDescendants()
+		return list
+	end
+	local services = {
+		UserInputService = { PreferredInput = { Name = "Touch" } },
+		Workspace = { CurrentCamera = { ViewportSize = vector(800, 600) } },
+		Players = {
+			LocalPlayer = {
+				WaitForChild = function()
+					return playerGui
+				end,
+			},
+		},
+		GuiService = {
+			GetGuiInset = function()
+				return vector(0, 58), vector(0, 0)
+			end,
+		},
+		HttpService = {
+			JSONEncode = function(_, value)
+				return value
+			end,
+		},
+	}
+	local chunk = luau.load(fs.readFile("tools/studio/ui-audit.luau"), {
+		debugName = "ui-audit",
+		environment = {
+			game = {
+				GetService = function(_, name)
+					return services[name]
+				end,
+			},
+		},
+	})
+	local ids = {}
+	for _, problem in chunk().problems do
+		table.insert(ids, `{problem.element} {problem.id}`)
+	end
+	table.sort(ids)
+	return table.concat(ids, ", ")
+end
+
+local function button(name, x, y, width, height)
+	return { class = "TextButton", name = name, x = x, y = y, width = width, height = height }
+end
+check("a good button passes, up to the last pixel", auditScreen({ button("A", 0, 486, 200, 56) }) == "")
+check("the top bar's height is allowed for", auditScreen({ button("A", 0, -58, 200, 56) }) == "")
+check(
+	"a button cut off at the bottom is found",
+	auditScreen({ button("A", 0, 500, 200, 56) }) == "A off-screen"
+)
+check("a button that is too small is found", auditScreen({ button("A", 0, 0, 200, 30) }) == "A small-target")
+check(
+	"overlapping buttons are found",
+	auditScreen({ button("A", 0, 0, 100, 50), button("B", 50, 0, 100, 50) }) == "A overlap"
+)
+check("small and cut-off text is found", auditScreen({
+	{ class = "TextLabel", name = "A", x = 0, y = 0, width = 90, height = 20, text = "a", textSize = 13 },
+	{ class = "TextLabel", name = "B", x = 0, y = 0, width = 90, height = 20, text = "b", fits = false },
+}) == "A small-text, B text-cut-off")
 
 fs.removeDir(WORK)
 print(`{passed} passed, {failed} failed`)
