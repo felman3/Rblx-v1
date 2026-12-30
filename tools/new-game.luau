@@ -59,6 +59,8 @@ copy("tools", `{destination}/tools`)
 -- These two only make sense in the environment repository.
 fs.removeFile(`{destination}/tools/new-game.luau`)
 fs.removeFile(`{destination}/tools/setup-cloud.sh`)
+fs.removeFile(`{destination}/tools/check-skills.luau`)
+fs.removeFile(`{destination}/tools/selftest.luau`)
 
 local function replaceIn(path, from, to)
 	local file = `{destination}/{path}`

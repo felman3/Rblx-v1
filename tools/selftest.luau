@@ -13,6 +13,7 @@ local serde = require("@lune/serde")
 local Audit = require("./lib/audit")
 local Features = require("./lib/features")
 local Shell = require("./lib/shell")
+local Simulation = require("./simulate-economy")
 local Source = require("./lib/source")
 
 local passed, failed = 0, 0
@@ -106,6 +107,23 @@ fs.writeFile(`{WORK}/game/src/server/A.luau`, "Market.ProcessReceipt = a")
 fs.writeFile(`{WORK}/game/src/server/B.luau`, "Market.ProcessReceipt = b")
 check("two receipt handlers are caught", #Audit.run(`{WORK}/game`) == 2)
 
+fs.writeDir(`{WORK}/other/src/server`)
+fs.writeFile(
+	`{WORK}/other/src/server/A.luau`,
+	"remote.OnServerEvent:Connect(f)\nMarket.PromptGamePassPurchaseFinished:Connect(g)"
+)
+local other = Audit.run(`{WORK}/other`)
+check(
+	"a game with its own networking gets advice, not an error",
+	other[1].id == "raw-remote" and other[1].level == "warn"
+)
+check("granting passes without an ownership check is noticed", #other == 2 and other[2].id == "pass-trial")
+fs.writeFile(`{WORK}/other/src/server/B.luau`, "local owned = Market:GetPassOwnershipAsync(player, id)")
+check("an ownership check settles it", #Audit.run(`{WORK}/other`) == 1)
+fs.writeDir(`{WORK}/other/src/server/Net`)
+fs.writeFile(`{WORK}/other/src/server/Net/ServerNet.luau`, "")
+check("a game with ServerNet still gets an error", Audit.run(`{WORK}/other`)[1].level == "error")
+
 -- Feature list ----------------------------------------------------------------
 
 local function features(status, evidence)
@@ -122,6 +140,36 @@ check("verified with a vague answer is refused", features("verified", "done") ==
 check("verified but labelled UNVERIFIED is refused", features("verified", "UNVERIFIED: no Studio") > 0)
 check("verified with evidence is accepted", features("verified", "2-player test on 3 Jan: both paid") == 0)
 check("unknown statuses are refused", features("finished", "") == 1)
+
+-- Economy ---------------------------------------------------------------------
+
+local function near(a, b)
+	return math.abs(a - b) < 1e-3
+end
+local plain = Simulation.odds(0.01)
+check("a 1% drop takes 100 tries on average", near(plain.average, 100))
+check("half have a 1% drop by try 69", plain.median == 69)
+check("1 in 100 still lack it after 458 tries", plain.veryUnlucky == 459)
+local pity = Simulation.odds(0.01, 90)
+check("a guarantee caps the wait", pity.veryUnlucky == 90)
+check("and raises the true rate", near(pity.average, (1 - 0.99 ^ 90) / 0.01))
+check("a certain drop takes one try", Simulation.odds(1).average == 1)
+
+local flat = {
+	income = function(owned)
+		return if owned.pump then 20 else 10
+	end,
+	purchases = { { id = "pump", cost = 100 }, { id = "hat", cost = 400 } },
+}
+local run = Simulation.play(flat, { minutesPerDay = 60, skill = 1 }, 1)
+check(
+	"income upgrades are bought first, when affordable",
+	run.log[1].id == "pump" and run.log[1].minute == 10
+)
+check("later income includes the upgrade", run.log[2].minute == 30)
+check("the longest wait is found", run.longestGap == 20 and run.longestGapFrom == 10)
+check("running out of goals is noticed", run.finishedAt == 30)
+check("nothing is lost: earned = spent + held", run.earned == 100 + 400 + run.balance)
 
 -- Place inspection ------------------------------------------------------------
 

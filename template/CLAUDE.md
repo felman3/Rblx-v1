@@ -19,6 +19,7 @@ the `roblox-dev` plugin; `.claude/settings.json` asks for it.
   Save it, and publish only when the user asks.
 - `src/shared/Config.luau`: numbers to tune. `src/shared/Net/Contract.luau`: every remote.
 - `docs/`: design, architecture, status. `docs/features.toml`: what is really finished.
+- `docs/QUALITY_STANDARDS.md`: the bar each feature and each release must meet.
 
 ## Rules
 

@@ -1,0 +1,8 @@
+# Next tasks
+
+1. **Prove the Studio connection.** Follow [STUDIO_SETUP.md](STUDIO_SETUP.md). Finished when checks 1 to 7 in the testing report have real results.
+2. **Fix whatever that finds** in `tools/studio/` and in the starter game. Finished when the three starter features are `verified`, with evidence.
+3. **Import the example brazier** into Studio, and compare its size and look with a character. Finished with a screenshot, and settings corrected in the asset skill.
+4. **Listen to the generated sounds**, and adjust the ones that sound cheap.
+5. **Start the first game** with `tools/new-game`, beginning with `docs/GAME_DESIGN.md`.
+6. Later: try the skills on real tasks, and rewrite the parts that Claude ignores or misunderstands.

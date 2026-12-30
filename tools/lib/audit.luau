@@ -192,8 +192,10 @@ end
 function Audit.run(root)
 	local source = if fs.isDir(`{root}/src`) then `{root}/src` else root
 	local findings, receiptHandlers, count = {}, {}, 0
+	local passSignal, checksOwnership, hasServerNet = nil, false, false
 
 	for _, path in Shell.walk(source, { ".luau", ".lua" }) do
+		hasServerNet = hasServerNet or path:find("/ServerNet.luau", 1, true) ~= nil
 		if not path:find("/Vendor/", 1, true) then
 			count += 1
 			local text = fs.readFile(path)
@@ -205,8 +207,36 @@ function Audit.run(root)
 				if line:find("%.ProcessReceipt%s*=[^=]") then
 					table.insert(receiptHandlers, { path = path, line = number })
 				end
+				if
+					line:find("PromptGamePassPurchaseFinished", 1, true)
+					and Audit.sideOf(path) == "server"
+				then
+					passSignal = passSignal or { path = path, line = number }
+				end
+				checksOwnership = checksOwnership or line:find("GetPassOwnershipAsync", 1, true) ~= nil
 			end
 		end
+	end
+
+	-- Games with their own networking have nothing to bypass, but someone should still look.
+	if not hasServerNet then
+		for _, finding in findings do
+			if finding.id == "raw-remote" then
+				finding.level = "warn"
+				finding.why =
+					"check by hand that this handler validates types, ownership, distance, cost and how often it is called."
+			end
+		end
+	end
+
+	if passSignal and not checksOwnership then
+		table.insert(findings, {
+			id = "pass-trial",
+			level = "warn",
+			path = passSignal.path,
+			line = passSignal.line,
+			why = "also fires for free trials. Before saving anything permanent, confirm with GetPassOwnershipAsync.",
+		})
 	end
 
 	if #receiptHandlers > 1 then
